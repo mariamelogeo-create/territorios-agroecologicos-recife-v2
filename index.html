@@ -26,7 +26,14 @@
   .legenda-renda .cor { width: 18px; height: 12px; border-radius: 2px; border: 1px solid rgba(0,0,0,0.15); flex: none; }
   .legenda-renda .nota { color: #666; font-size: 10.5px; margin-top: 6px; }
 
-  .leaflet-control-layers { font-size: 13px; }
+  .leaflet-control-layers { font-size: 13px; max-height: calc(100vh - 30px); overflow-y: auto; }
+  .leaflet-top.leaflet-right { z-index: 1100; }       /* o painel de camadas fica sempre acima da legenda */
+  .legenda-renda { max-height: calc(100vh - 40px); overflow-y: auto; }
+  @media (max-height: 640px), (max-width: 600px) {     /* janelas pequenas (ou iframe no site): legenda compacta */
+    .legenda-renda { font-size: 11px; padding: 6px 8px; max-width: 190px; }
+    .legenda-renda .nota { display: none; }
+    .legenda-renda .linha { margin: 1px 0; }
+  }
 </style>
 </head>
 <body>
@@ -126,7 +133,7 @@
   const camadaMedia = criarCamadaRenda("a", "Média");
 
   // Legenda: acompanha a medida que estiver ligada; as duas camadas de renda não ficam juntas
-  const legendaRenda = L.control({ position: "bottomright" });
+  const legendaRenda = L.control({ position: "bottomleft" });
   legendaRenda.onAdd = () => L.DomUtil.create("div", "legenda-renda");
   legendaRenda.addTo(map);
 
@@ -170,7 +177,7 @@
     const c = config[cat];
     overlays[`${c.emoji} ${cat}`] = camadas[cat];
   });
-  L.control.layers(baseRenda, overlays, { collapsed: false }).addTo(map);
+  L.control.layers(baseRenda, overlays, { collapsed: window.innerWidth < 700 || window.innerHeight < 620 }).addTo(map);
 
 </script>
 
